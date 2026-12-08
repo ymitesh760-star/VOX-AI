@@ -1,11 +1,8 @@
 import dotenv from 'dotenv';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import os from 'os';
 
 dotenv.config();
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export const env = {
   port: Number(process.env.PORT) || 5001,
@@ -19,5 +16,5 @@ export const env = {
   welcomeEmailFrom: process.env.WELCOME_EMAIL_FROM || 'VOX AI <onboarding@resend.dev>',
   supabaseUrl: process.env.SUPABASE_URL || '',
   maxUploadBytes: Number(process.env.MAX_UPLOAD_MB || 50) * 1024 * 1024,
-  uploadsDir: path.resolve(__dirname, '../../uploads')
+  uploadsDir: path.join(os.tmpdir(), 'vox-ai-uploads')
 };
