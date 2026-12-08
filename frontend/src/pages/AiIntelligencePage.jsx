@@ -25,8 +25,20 @@ export default function AiIntelligencePage({ recording, onAddExtractedTasks, onN
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-semibold tracking-tight text-white">AI Intelligence</h1>
             <StatusBadge
-              label={recording.isDemo ? 'Demo Output' : 'AI Verified'}
-              variant={recording.isDemo ? 'Demo' : 'Completed'}
+              label={
+                recording.isDemo
+                  ? 'Demo Output'
+                  : intelligence.summary && intelligence.summary !== 'No summary generated yet.'
+                  ? 'AI Verified'
+                  : 'Pending Analysis'
+              }
+              variant={
+                recording.isDemo
+                  ? 'Demo'
+                  : intelligence.summary && intelligence.summary !== 'No summary generated yet.'
+                  ? 'Completed'
+                  : 'Pending'
+              }
             />
           </div>
           <p className="text-sm text-slate-400 mt-0.5">{recording.title}</p>

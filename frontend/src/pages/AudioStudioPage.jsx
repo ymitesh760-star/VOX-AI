@@ -195,6 +195,20 @@ export default function AudioStudioPage({ backendOnline, onProcessComplete, onNa
               segments: transRes.data || [],
               speakers: []
             });
+            await upsertSupabaseRecording({
+              id: supabaseRecordingId,
+              user_id: authData.user.id,
+              title: completedRec.title,
+              file_name: completedRec.fileName,
+              duration: completedRec.duration,
+              status: 'Processed',
+              transcript: segments,
+              summary: {
+                ...(sumRes.data || {}),
+                storagePath: supabaseStoragePath,
+                extractedActions: completedRec.intelligence.extractedActions
+              }
+            });
           }
         }
 
