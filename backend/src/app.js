@@ -9,9 +9,26 @@ import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+const allowedOrigins = new Set([
+  'http://localhost:5173',
+  'https://vox-ai-olive.vercel.app',
+  ...String(env.corsOrigin || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean)
+]);
+
 app.use(
   cors({
-    origin: env.corsOrigin,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS blocked for origin: ${origin}`));
+      }
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true
   })
 );
