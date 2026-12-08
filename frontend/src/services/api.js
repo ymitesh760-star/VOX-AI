@@ -76,5 +76,10 @@ export const api = {
     request('/agent/command', {
       method: 'POST',
       body: JSON.stringify({ command, confirmed, pendingTool })
+    }),
+  triggerWelcomeEmail: (accessToken) =>
+    request('/auth/welcome', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}` }
     })
 };
