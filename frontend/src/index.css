@@ -1,25 +1,116 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: dark;
+  --vox-bg: #090d12;
+  --vox-panel: #111923;
+  --vox-panel-raised: #17232d;
+  --vox-border: rgba(132, 164, 174, 0.16);
+  --vox-text: #edf7f6;
+  --vox-muted: #91a5aa;
+  --vox-teal: #48e0c0;
+  --vox-mint: #a4f2df;
+  --vox-violet: #a99aff;
+}
+
 @layer base {
-  body {
-    background-color: #070b14;
-    color: #f1f5f9;
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  * {
+    scrollbar-color: #344650 #0b1117;
   }
+
+  html {
+    background: var(--vox-bg);
+  }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(34, 111, 105, 0.16), transparent 34rem),
+      radial-gradient(ellipse at 88% 8%, rgba(105, 83, 169, 0.13), transparent 32rem),
+      var(--vox-bg);
+    color: var(--vox-text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+  }
+
+  button {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid var(--vox-teal);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    color: #071310;
+    background: rgba(72, 224, 192, 0.72);
+  }
+}
+
+/* VOX AI Aurora theme: retain existing component layouts and behavior. */
+@layer utilities {
+  .bg-\[\#070B14\] { background-color: var(--vox-bg) !important; }
+  .bg-\[\#0A101D\]\/95 { background-color: rgba(13, 21, 28, 0.96) !important; }
+  .bg-\[\#0D1322\]\/80 { background-color: rgba(17, 27, 36, 0.84) !important; }
+  .bg-slate-900\/80, .bg-slate-900\/70, .bg-slate-900\/60 { background-color: rgba(20, 32, 41, 0.78) !important; }
+  .bg-slate-800 { background-color: #1b2a34 !important; }
+  .border-slate-800\/80, .border-slate-800, .border-slate-700 { border-color: var(--vox-border) !important; }
+  .text-slate-100 { color: #edf7f6 !important; }
+  .text-slate-200 { color: #d7e5e4 !important; }
+  .text-slate-300 { color: #bdcfce !important; }
+  .text-slate-400 { color: var(--vox-muted) !important; }
+  .text-blue-400, .text-blue-300 { color: var(--vox-teal) !important; }
+  .text-cyan-400 { color: #64d9e5 !important; }
+  .border-blue-500\/30, .border-blue-500\/20 { border-color: rgba(72, 224, 192, 0.32) !important; }
+  .bg-blue-500\/15, .bg-blue-500\/10 { background-color: rgba(72, 224, 192, 0.11) !important; }
+  .bg-blue-600 { background: linear-gradient(115deg, #159f91, #36cbb0) !important; color: #061714 !important; box-shadow: 0 8px 24px rgba(35, 195, 166, 0.18); }
+  .hover\:bg-blue-500:hover { background: linear-gradient(115deg, #20b5a3, #58e5c7) !important; color: #061714 !important; }
+  .hover\:border-blue-500\/40:hover { border-color: rgba(72, 224, 192, 0.48) !important; }
+  .from-blue-500 { --tw-gradient-from: #28bca8 var(--tw-gradient-from-position) !important; }
+  .to-violet-500 { --tw-gradient-to: #9a88f5 var(--tw-gradient-to-position) !important; }
+  .from-blue-500.to-violet-600 { --tw-gradient-to: #8d7bea var(--tw-gradient-to-position) !important; }
+}
+
+/* Refined surfaces and motion without changing application functionality. */
+.rounded-2xl.border, .rounded-xl.border {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.14);
+}
+
+button:hover {
+  filter: brightness(1.07);
+}
+
+button:active {
+  transform: translateY(1px) scale(0.99);
 }
 
 /* Custom sleek dark scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #070b14;
+  background: #0b1117;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #344650;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #4b6970;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
