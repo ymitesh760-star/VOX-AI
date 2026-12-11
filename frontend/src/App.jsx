@@ -10,7 +10,7 @@ import HistoryPage from './pages/HistoryPage';
 import PromptEngineeringPage from './pages/PromptEngineeringPage';
 import SettingsPage from './pages/SettingsPage';
 import { DEMO_RECORDINGS, INITIAL_TASKS } from './utils/demoData';
-import { api } from './services/api';
+import { api, uploadRecordingWithProgress } from './services/api';
 import AuthModal from './components/AuthModal';
 import VoiceAssistant from './components/VoiceAssistant';
 import {
@@ -20,7 +20,10 @@ import {
   fetchSupabaseRecordings,
   fetchSupabaseTasks,
   upsertSupabaseTask,
-  deleteSupabaseTask
+  deleteSupabaseTask,
+  getSupabaseAudioPlaybackUrl,
+  saveSupabaseTranscript,
+  upsertSupabaseRecording
 } from './services/supabaseService';
 
 function normalizeRecording(rec) {
@@ -131,6 +134,113 @@ export default function App() {
 
   const activeRecording =
     recordings.find((r) => r.id === activeRecordingId) || recordings[0] || null;
+
+  const handleReprocessRecording = async (recording) => {
+    try {
+      setApiError('');
+      if (!backendOnline) {
+        throw new Error('AI backend is offline. Configure VITE_API_BASE_URL to your deployed backend, then redeploy the frontend.');
+      }
+      if (!authUser) throw new Error('Please sign in before reprocessing this saved recording.');
+      const storagePath = recording.storagePath || recording.summary?.storagePath;
+      if (!storagePath) {
+        throw new Error('Original audio file is not linked to this recording in Supabase Storage. Upload the audio again from Audio Studio.');
+      }
+
+      const signedUrl = await getSupabaseAudioPlaybackUrl(storagePath);
+      const audioResponse = await fetch(signedUrl);
+      if (!audioResponse.ok) throw new Error('Could not download the original audio from Supabase Storage.');
+      const audioBlob = await audioResponse.blob();
+      const fileName = recording.fileName || recording.file_name || (recording.title + '.mp3');
+      const audioFile = new File([audioBlob], fileName, {
+        type: audioBlob.type || 'audio/mpeg'
+      });
+
+      const uploadResult = await uploadRecordingWithProgress(
+        audioFile,
+        recording.title,
+        recording.duration || '00:00',
+        () => {}
+      );
+      const backendRecording = uploadResult.data;
+      const transcriptResult = await api.transcribeRecording(backendRecording.id);
+      const segments = transcriptResult.data || [];
+      if (!segments.some((segment) => segment.text?.trim())) {
+        throw new Error('No speech was detected. Try a clear voice recording rather than silence or background music.');
+      }
+
+      const [summaryResult, tasksResult] = await Promise.all([
+        api.summarizeRecording(backendRecording.id),
+        api.extractTasks(backendRecording.id)
+      ]);
+      const summary = summaryResult.data || {};
+      const extractedActions = (tasksResult.data || []).map((task) => ({
+        title: task.title,
+        description: task.description || '',
+        assignee: task.assignedTo || task.assigned_to || 'Unassigned (TBD)',
+        deadline: task.deadline || 'Not specified',
+        priority: task.priority || 'Medium'
+      }));
+
+      await saveSupabaseTranscript({
+        id: 'tr-' + recording.id,
+        recording_id: recording.id,
+        user_id: authUser.id,
+        transcript_text: segments.map((segment) => (segment.speaker || 'Speaker') + ': ' + segment.text).join('\n'),
+        segments,
+        speakers: [...new Set(segments.map((segment) => segment.speaker).filter(Boolean))]
+      });
+
+      const saved = await upsertSupabaseRecording({
+        id: recording.id,
+        user_id: authUser.id,
+        title: recording.title,
+        file_name: fileName,
+        duration: recording.duration || '00:00',
+        status: 'Processed',
+        transcript: segments,
+        summary: { ...summary, storagePath, extractedActions }
+      });
+
+      const refreshed = normalizeRecording({
+        ...saved,
+        fileName,
+        transcript: segments,
+        summary: saved.summary,
+        intelligence: {
+          summary: summary.overview || 'No summary generated.',
+          keyPoints: summary.keyPoints || [],
+          decisions: summary.decisions || [],
+          uncertainOrMissing: summary.uncertainOrMissing || [],
+          extractedActions
+        }
+      });
+      setRecordings((previous) => previous.map((item) =>
+        item.id === recording.id ? refreshed : item
+      ));
+
+      const savedTasks = await Promise.all((tasksResult.data || []).map((task, index) =>
+        upsertSupabaseTask({
+          id: 'task-' + recording.id + '-' + Date.now() + '-' + index,
+          user_id: authUser.id,
+          recording_id: recording.id,
+          title: task.title,
+          description: task.description || '',
+          assigned_to: task.assignedTo || 'Unassigned (TBD)',
+          deadline: task.deadline || 'Not specified',
+          priority: task.priority || 'Medium',
+          status: 'Pending'
+        })
+      ));
+      if (savedTasks.length) {
+        setTasks((previous) => [...savedTasks.map(normalizeTask), ...previous]);
+      }
+      return true;
+    } catch (error) {
+      setApiError(error.message || 'Could not reprocess this recording.');
+      return false;
+    }
+  };
 
   const handleProcessComplete = (newRecording, newTasks = []) => {
     const normalized = normalizeRecording(newRecording);
@@ -374,11 +484,12 @@ export default function App() {
           />
         );
       case 'transcription':
-        return <TranscriptionPage recording={activeRecording} />;
+        return <TranscriptionPage recording={activeRecording} onReprocess={handleReprocessRecording} />;
       case 'intelligence':
         return (
           <AiIntelligencePage
             recording={activeRecording}
+            onReprocess={handleReprocessRecording}
             onAddExtractedTasks={handleAddExtractedTasks}
             onNavigate={setActiveTab}
           />
