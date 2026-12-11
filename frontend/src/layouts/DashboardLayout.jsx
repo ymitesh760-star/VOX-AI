@@ -42,31 +42,29 @@ export default function DashboardLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#070B14] text-slate-100 flex">
-      {/* Mobile overlay */}
+    <div className="min-h-screen bg-[#090D12] text-slate-100 flex">
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/65 backdrop-blur-sm lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#0A101D]/95 border-r border-slate-800/80 backdrop-blur-xl flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#0D151C]/95 border-r border-slate-800/80 backdrop-blur-2xl flex flex-col transition-transform duration-300 lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
-              <AudioWaveform className="w-5 h-5 text-white" />
+        <div className="h-[76px] px-5 flex items-center justify-between border-b border-slate-800/80">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-300 via-emerald-400 to-violet-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 ring-1 ring-white/15">
+              <AudioWaveform className="w-5 h-5 text-[#071714]" />
             </div>
             <div>
-              <span className="font-semibold tracking-tight text-white block leading-none">
+              <span className="font-bold tracking-tight text-white block leading-none text-[15px]">
                 VOX AI
               </span>
-              <span className="text-[11px] text-slate-400">Voice-to-Action</span>
+              <span className="text-[10px] text-slate-400 tracking-[0.16em] uppercase">Voice to action</span>
             </div>
           </div>
           <button
@@ -79,7 +77,11 @@ export default function DashboardLayout({
           </button>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <div className="px-5 pt-6 pb-2">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">Workspace</p>
+        </div>
+
+        <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -88,24 +90,25 @@ export default function DashboardLayout({
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                className={`group w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-[13px] font-medium transition-all duration-200 ${
                   isActive
-                    ? 'bg-blue-500/15 text-blue-400 border border-blue-500/30 shadow-sm'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 border border-transparent'
+                    ? 'bg-emerald-300/[0.11] text-emerald-200 border border-emerald-300/25 shadow-[inset_3px_0_0_0_rgba(72,224,192,0.9),0_8px_24px_rgba(0,0,0,0.12)]'
+                    : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.045] border border-transparent'
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-blue-400' : 'text-slate-400'}`} />
+                <Icon className={`w-[17px] h-[17px] transition-colors ${isActive ? 'text-emerald-300' : 'text-slate-500 group-hover:text-slate-200'}`} />
                 <span>{item.label}</span>
+                {isActive && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(72,224,192,0.8)]" />}
               </button>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800/80 space-y-3">
+        <div className="p-4 border-t border-slate-800/80 space-y-3 bg-black/10">
           <button
             type="button"
             onClick={() => handleNav('studio')}
-            className="w-full px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-md shadow-blue-600/20"
+            className="w-full px-3.5 py-3 rounded-xl text-xs font-semibold bg-gradient-to-r from-emerald-300 to-teal-400 hover:from-emerald-200 hover:to-teal-300 text-[#071714] transition-all shadow-lg shadow-emerald-500/15"
           >
             + New Upload
           </button>
@@ -125,14 +128,14 @@ export default function DashboardLayout({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="w-full px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+              className="w-full px-3 py-2 rounded-xl text-xs font-medium bg-white/[0.045] hover:bg-white/[0.08] text-slate-200 border border-white/10 transition-colors"
             >
               Sign In
             </button>
           )}
 
-          <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-3 space-y-1.5">
-            <div className="flex items-center justify-between">
+          <div className="rounded-2xl bg-gradient-to-br from-[#14232a] to-[#111923] border border-emerald-200/10 p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-slate-300">Environment</span>
               <StatusBadge
                 label={authUser ? 'Supabase Live' : 'Not Signed In'}
@@ -148,7 +151,6 @@ export default function DashboardLayout({
         </div>
       </aside>
 
-      {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
         <div className="lg:hidden px-4 pt-3">
           <button
@@ -161,7 +163,7 @@ export default function DashboardLayout({
           </button>
         </div>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
           {children}
         </main>
       </div>
