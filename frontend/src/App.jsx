@@ -21,6 +21,7 @@ import {
   fetchSupabaseTasks,
   upsertSupabaseTask,
   deleteSupabaseTask,
+  deleteSupabaseRecording,
   getSupabaseAudioPlaybackUrl,
   saveSupabaseTranscript,
   upsertSupabaseRecording
@@ -439,21 +440,34 @@ export default function App() {
   };
 
   const handleDeleteRecording = async (recId) => {
-    if (backendOnline) {
-      try {
-        await api.deleteRecording(recId);
-      } catch (err) {
-        setApiError(err.message);
-        return;
-      }
+    const target = recordings.find((recording) => recording.id === recId);
+    if (!target) {
+      setApiError('This recording is no longer in the current list. Refresh History.');
+      return;
     }
-    setRecordings((prev) => {
-      const next = prev.filter((r) => r.id !== recId);
-      if (activeRecordingId === recId) {
-        setActiveRecordingId(next[0]?.id || null);
+
+    try {
+      setApiError('');
+      // Signed-in recordings live in Supabase, not the backend's in-memory demo store.
+      if (authUser) {
+        await deleteSupabaseRecording(target);
+      } else if (backendOnline) {
+        await api.deleteRecording(recId);
       }
-      return next;
-    });
+
+      setRecordings((prev) => {
+        const next = prev.filter((recording) => recording.id !== recId);
+        if (activeRecordingId === recId) {
+          setActiveRecordingId(next[0]?.id || null);
+        }
+        return next;
+      });
+      setTasks((prev) => prev.map((task) =>
+        task.recordingId === recId ? { ...task, recordingId: null } : task
+      ));
+    } catch (err) {
+      setApiError(err.message || 'Could not delete this recording.');
+    }
   };
 
   const renderPage = () => {
