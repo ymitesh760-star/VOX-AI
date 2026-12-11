@@ -76,7 +76,36 @@ export async function fetchSupabaseRecordings() {
     .select('*')
     .order('created_at', { ascending: false });
   if (error) throw error;
-  return data;
+  if (!data?.length) return [];
+
+  const ids = data.map((recording) => recording.id);
+  const { data: transcriptRows, error: transcriptError } = await supabase
+    .from('transcripts')
+    .select('recording_id, segments, speakers')
+    .in('recording_id', ids);
+  if (transcriptError) throw transcriptError;
+
+  const transcriptMap = new Map(
+    (transcriptRows || []).map((row) => [row.recording_id, row])
+  );
+
+  return data.map((recording) => {
+    const savedTranscript = transcriptMap.get(recording.id);
+    const summary = recording.summary && typeof recording.summary === 'object'
+      ? recording.summary
+      : {};
+    return {
+      ...recording,
+      fileName: recording.file_name || recording.fileName || '',
+      createdAt: recording.created_at || recording.createdAt || '',
+      transcript: Array.isArray(recording.transcript) && recording.transcript.length
+        ? recording.transcript
+        : Array.isArray(savedTranscript?.segments) ? savedTranscript.segments : [],
+      speakers: Array.isArray(savedTranscript?.speakers) ? savedTranscript.speakers : [],
+      summary,
+      storagePath: summary.storagePath || recording.storage_path || ''
+    };
+  });
 }
 
 export async function upsertSupabaseRecording(recording) {
