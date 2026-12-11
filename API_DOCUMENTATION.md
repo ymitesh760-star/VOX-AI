@@ -3,7 +3,8 @@
 Base URL: `http://localhost:5001/api`
 
 ## Health
-- `GET /health` — Returns service status and active `aiProvider` (`demo` or `groq`).
+- `GET /` — Returns `{ success: true, message: "VOX AI Backend is running", service: "VOX AI API", status: "healthy" }`.
+- `GET /health` & `GET /api/health` — Returns service status and active `aiProvider` (`demo` or `groq`).
 
 ## Recordings
 - `POST /recordings/upload` — Multipart form-data (`audio` file: MP3, WAV, M4A, OGG, WEBM; max 50 MB).

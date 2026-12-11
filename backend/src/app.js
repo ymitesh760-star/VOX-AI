@@ -36,6 +36,16 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.get('/', (_req, res) => {
+  res.json({
+    success: true,
+    message: 'VOX AI Backend is running',
+    service: 'VOX AI API',
+    status: 'healthy'
+  });
+});
+
+app.use('/health', healthRoutes);
 app.use('/api/health', healthRoutes);
 app.use('/api/recordings', recordingsRoutes);
 app.use('/api/tasks', tasksRoutes);
