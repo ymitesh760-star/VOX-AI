@@ -146,6 +146,36 @@ export async function deleteSupabaseTask(taskId) {
   if (error) throw error;
 }
 
+export async function deleteSupabaseRecording(recording) {
+  ensureSupabase();
+  if (!recording?.id) throw new Error('A valid recording ID is required.');
+
+  const storagePath =
+    recording.storagePath ||
+    recording.storage_path ||
+    recording.summary?.storagePath ||
+    '';
+
+  // Remove the private audio object first; the database row is retained if this fails.
+  if (storagePath) {
+    await deleteAudioFromSupabaseStorage(storagePath);
+  }
+
+  const { data, error } = await supabase
+    .from('recordings')
+    .delete()
+    .eq('id', recording.id)
+    .select('id')
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) {
+    throw new Error('Recording was not found in your Supabase account. Refresh History and try again.');
+  }
+  // Related transcript rows cascade; linked task recording_id values become null.
+  return data;
+}
+
 const BUCKET_NAME = 'vox-recordings';
 
 export async function uploadAudioToSupabaseStorage(file) {
