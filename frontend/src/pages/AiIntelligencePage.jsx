@@ -1,8 +1,10 @@
-import { Sparkles, CheckCircle2, AlertTriangle, PlusCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Sparkles, CheckCircle2, AlertTriangle, PlusCircle, RefreshCw } from 'lucide-react';
 import GlassCard from '../components/GlassCard';
 import StatusBadge from '../components/StatusBadge';
 
-export default function AiIntelligencePage({ recording, onAddExtractedTasks, onNavigate }) {
+export default function AiIntelligencePage({ recording, onReprocess, onAddExtractedTasks, onNavigate }) {
+  const [reprocessing, setReprocessing] = useState(false);
   if (!recording) {
     return (
       <GlassCard className="p-8 text-center text-slate-400">
@@ -44,13 +46,29 @@ export default function AiIntelligencePage({ recording, onAddExtractedTasks, onN
           <p className="text-sm text-slate-400 mt-0.5">{recording.title}</p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleSendToTasks}
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            disabled={reprocessing}
+            onClick={async () => {
+              if (!onReprocess) return;
+              setReprocessing(true);
+              await onReprocess(recording);
+              setReprocessing(false);
+            }}
+            className="px-4 py-2 rounded-xl text-xs font-medium bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-200 border border-emerald-300/20 flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <RefreshCw className={`w-4 h-4 ${reprocessing ? 'animate-spin' : ''}`} />
+            {reprocessing ? 'Reprocessing...' : 'Re-analyze Audio'}
+          </button>
+          <button
+            type="button"
+            onClick={handleSendToTasks}
           className="px-4 py-2 rounded-xl text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1.5 transition-colors"
         >
           <PlusCircle className="w-4 h-4" /> Send Actions to Task Manager
-        </button>
+          </button>
+        </div>
       </div>
 
       {/* Summary */}
