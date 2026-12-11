@@ -31,18 +31,23 @@ function normalizeRecording(rec) {
   const durationSeconds =
     rec.durationSeconds ?? (parts.length === 2 ? parts[0] * 60 + parts[1] : 0);
 
+  const summary = rec.summary && typeof rec.summary === 'object' ? rec.summary : {};
+  const transcript = Array.isArray(rec.transcript) ? rec.transcript : [];
   return {
     ...rec,
-    size: rec.size || (rec.sizeBytes ? `${(rec.sizeBytes / (1024 * 1024)).toFixed(2)} MB` : '0 MB'),
-    date: rec.date || (rec.createdAt ? rec.createdAt.slice(0, 10) : ''),
+    fileName: rec.fileName || rec.file_name || '',
+    duration: rec.duration || '00:00',
+    size: rec.size || (rec.sizeBytes ? ((rec.sizeBytes / (1024 * 1024)).toFixed(2) + ' MB') : '0 MB'),
+    date: rec.date || ((rec.createdAt || rec.created_at) ? String(rec.createdAt || rec.created_at).slice(0, 10) : ''),
     durationSeconds,
-    speakers: rec.speakers || speakers,
+    transcript,
+    speakers: rec.speakers?.length ? rec.speakers : speakers,
     intelligence: rec.intelligence || {
-      summary: rec.summary?.overview || 'No summary generated yet.',
-      keyPoints: rec.summary?.keyPoints || [],
-      decisions: rec.summary?.decisions || [],
-      uncertainOrMissing: rec.summary?.uncertainOrMissing || [],
-      extractedActions: rec.summary?.extractedActions || []
+      summary: summary.overview || 'No summary generated yet.',
+      keyPoints: Array.isArray(summary.keyPoints) ? summary.keyPoints : [],
+      decisions: Array.isArray(summary.decisions) ? summary.decisions : [],
+      uncertainOrMissing: Array.isArray(summary.uncertainOrMissing) ? summary.uncertainOrMissing : [],
+      extractedActions: Array.isArray(summary.extractedActions) ? summary.extractedActions : []
     }
   };
 }
