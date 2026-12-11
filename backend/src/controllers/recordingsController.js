@@ -10,6 +10,66 @@ import {
   validateTranscript
 } from '../services/aiService.js';
 
+export async function processAudioStateless(req, res, next) {
+  try {
+    if (!req.file) {
+      throw new AppError('No audio file uploaded. Use field name "audio".', 400);
+    }
+
+    const title =
+      (req.body?.title && String(req.body.title).trim()) ||
+      req.file.originalname.replace(/\.[^/.]+$/, '');
+
+    const recording = {
+      id: req.body?.recordingId || `rec-${Date.now()}`,
+      title,
+      fileName: req.file.originalname,
+      storedFileName: req.file.filename,
+      mimeType: req.file.mimetype,
+      sizeBytes: req.file.size,
+      duration: req.body?.duration || '00:00'
+    };
+
+    const transResult = await transcribeAudio(recording);
+    const segments = transResult.segments || [];
+    const hasSpeech = segments.some((s) => s.text && s.text.trim().length > 0);
+    if (!hasSpeech) {
+      throw new AppError('No spoken words were detected in this audio (silent or music-only).', 400);
+    }
+
+    recording.transcript = segments;
+    const [summary, actionsResult] = await Promise.all([
+      summarizeTranscript(recording),
+      extractActionItems(recording)
+    ]);
+
+    const filePath = path.join(env.uploadsDir, req.file.filename);
+    if (fs.existsSync(filePath)) {
+      try {
+        fs.unlinkSync(filePath);
+      } catch {
+        // ignore cleanup error
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      isDemo: transResult.isDemo,
+      data: {
+        id: recording.id,
+        title: recording.title,
+        fileName: recording.fileName,
+        duration: recording.duration,
+        transcript: segments,
+        summary,
+        actions: actionsResult.actions || []
+      }
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 export function uploadRecording(req, res, next) {
   try {
     if (!req.file) {

@@ -22,6 +22,41 @@ async function request(path, options = {}) {
   return data;
 }
 
+export function processAudioWithProgress(file, title, duration, recordingId, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE_URL}/recordings/process`);
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+
+    xhr.onload = () => {
+      try {
+        const data = JSON.parse(xhr.responseText || '{}');
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(data);
+        } else {
+          reject(new Error(data.error || `Processing failed with status ${xhr.status}`));
+        }
+      } catch {
+        reject(new Error('Invalid server response during processing.'));
+      }
+    };
+
+    xhr.onerror = () => reject(new Error('Network error while processing audio.'));
+
+    const formData = new FormData();
+    formData.append('audio', file);
+    if (title) formData.append('title', title);
+    if (duration) formData.append('duration', duration);
+    if (recordingId) formData.append('recordingId', recordingId);
+    xhr.send(formData);
+  });
+}
+
 export function uploadRecordingWithProgress(file, title, duration, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();

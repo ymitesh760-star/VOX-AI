@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { uploadAudio } from '../middleware/uploadMiddleware.js';
 import {
+  processAudioStateless,
   uploadRecording,
   listRecordings,
   getRecordingById,
@@ -14,6 +15,7 @@ import {
 
 const router = Router();
 
+router.post('/process', uploadAudio.single('audio'), processAudioStateless);
 router.post('/upload', uploadAudio.single('audio'), uploadRecording);
 router.get('/', listRecordings);
 router.get('/:id', getRecordingById);

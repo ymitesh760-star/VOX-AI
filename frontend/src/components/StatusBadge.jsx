@@ -1,16 +1,17 @@
 const VARIANTS = {
   High: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-  Medium: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  Low: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  Completed: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-  'In Progress': 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-  Pending: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
-  Processed: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-  Demo: 'bg-violet-500/15 text-violet-300 border-violet-500/30'
+  Medium: 'bg-[#E9BFA5]/15 text-[#E9BFA5] border-[#E9BFA5]/30',
+  Low: 'bg-[#52E0C0]/15 text-[#52E0C0] border-[#52E0C0]/30',
+  Completed: 'bg-[#52E0C0]/15 text-[#52E0C0] border-[#52E0C0]/30',
+  'In Progress': 'bg-[#7865FF]/20 text-[#A78BFA] border-[#7865FF]/40',
+  Pending: 'bg-[#A5A6C2]/15 text-[#A5A6C2] border-[#A5A6C2]/30',
+  Processed: 'bg-[#7865FF]/20 text-[#A78BFA] border-[#7865FF]/40',
+  Demo: 'bg-[#A78BFA]/15 text-[#A78BFA] border-[#A78BFA]/30'
 };
 
 export default function StatusBadge({ label, variant }) {
-  const style = VARIANTS[variant || label] || 'bg-slate-800 text-slate-300 border-slate-700';
+  const style =
+    VARIANTS[variant || label] || 'bg-[#252640] text-[#A5A6C2] border-[#353759]';
   return (
     <span
       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${style}`}

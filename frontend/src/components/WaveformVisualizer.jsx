@@ -10,7 +10,7 @@ export default function WaveformVisualizer({ isPlaying = false, progress = 0 }) 
 
   return (
     <div
-      className="flex items-center justify-between gap-1 h-20 w-full px-3 py-2 rounded-xl bg-[#070B14]/80 border border-slate-800/80"
+      className="flex items-center justify-between gap-1 h-20 w-full px-3 py-2 rounded-xl bg-[#10111F]/90 border border-[#2D2F4E]/80"
       aria-label="Audio waveform visualization"
     >
       {BAR_HEIGHTS.map((height, idx) => {
@@ -20,8 +20,8 @@ export default function WaveformVisualizer({ isPlaying = false, progress = 0 }) 
             key={idx}
             className={`flex-1 rounded-full transition-colors duration-150 ${
               isPassed
-                ? 'bg-gradient-to-t from-blue-500 to-violet-400'
-                : 'bg-slate-700/70'
+                ? 'bg-gradient-to-t from-[#7865FF] via-[#A78BFA] to-[#52E0C0]'
+                : 'bg-[#2D2F4E]/80'
             }`}
             animate={
               isPlaying

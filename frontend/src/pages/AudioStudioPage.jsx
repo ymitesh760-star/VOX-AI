@@ -13,7 +13,7 @@ import GlassCard from '../components/GlassCard';
 import WaveformVisualizer from '../components/WaveformVisualizer';
 import StatusBadge from '../components/StatusBadge';
 import { formatSeconds } from '../utils/formatters';
-import { api, uploadRecordingWithProgress } from '../services/api';
+import { api, processAudioWithProgress } from '../services/api';
 import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
 import {
   uploadAudioToSupabaseStorage,
@@ -127,8 +127,9 @@ export default function AudioStudioPage({ backendOnline, onProcessComplete, onNa
           const uploaded = await uploadAudioToSupabaseStorage(selectedFile);
           supabaseStoragePath = uploaded.storagePath;
           setUploadProgress(60);
+          const stableId = crypto.randomUUID();
           const sbRec = await upsertSupabaseRecording({
-            id: `rec-${Date.now()}`,
+            id: stableId,
             user_id: uploaded.userId,
             title: selectedFile.name.replace(/\.[^/.]+$/, ''),
             file_name: selectedFile.name,
@@ -149,42 +150,37 @@ export default function AudioStudioPage({ backendOnline, onProcessComplete, onNa
       try {
         const title = selectedFile.name.replace(/\.[^/.]+$/, '');
         const durStr = duration ? formatSeconds(duration) : '00:00';
-        const uploadRes = await uploadRecordingWithProgress(
+        const procRes = await processAudioWithProgress(
           selectedFile,
           title,
           durStr,
+          supabaseRecordingId,
           (pct) => setUploadProgress(pct)
         );
-        const rec = uploadRes.data;
+        const procData = procRes.data;
         setProcessingState('processing');
 
-        const transRes = await api.transcribeRecording(rec.id);
-        const segments = transRes.data || [];
-        const hasSpeech = segments.some((s) => s.text && s.text.trim().length > 0);
-        if (!hasSpeech) {
-          throw new Error('No spoken words were detected in this audio (silent or music-only).');
-        }
-
-        const [sumRes, taskRes] = await Promise.all([
-          api.summarizeRecording(rec.id),
-          api.extractTasks(rec.id)
-        ]);
-
+        const segments = procData.transcript || [];
         const completedRec = {
-          ...rec,
+          id: supabaseRecordingId || procData.id,
+          title: procData.title || title,
+          fileName: procData.fileName || selectedFile.name,
+          duration: procData.duration || durStr,
           status: 'Processed',
-          transcript: transRes.data || [],
-          summary: sumRes.data || null,
+          isDemo: Boolean(procRes.isDemo),
+          transcript: segments,
+          summary: procData.summary || null,
           intelligence: {
-            summary: sumRes.data?.overview || '',
-            keyPoints: sumRes.data?.keyPoints || [],
-            decisions: sumRes.data?.decisions || [],
-            uncertainOrMissing: sumRes.data?.uncertainOrMissing || [],
-            extractedActions: (taskRes.data || []).map((t) => ({
+            summary: procData.summary?.overview || '',
+            keyPoints: procData.summary?.keyPoints || [],
+            decisions: procData.summary?.decisions || [],
+            uncertainOrMissing: procData.summary?.uncertainOrMissing || [],
+            extractedActions: (procData.actions || []).map((t) => ({
               title: t.title,
-              assignee: t.assignedTo,
-              deadline: t.deadline,
-              priority: t.priority
+              description: t.description || '',
+              assignee: t.assignedTo || 'Unassigned',
+              deadline: t.deadline || 'Not specified',
+              priority: t.priority || 'Medium'
             }))
           }
         };
@@ -196,8 +192,8 @@ export default function AudioStudioPage({ backendOnline, onProcessComplete, onNa
               id: `tr-${supabaseRecordingId}`,
               recording_id: supabaseRecordingId,
               user_id: authData.user.id,
-              transcript_text: (transRes.data || []).map((s) => `${s.speaker}: ${s.text}`).join('\n'),
-              segments: transRes.data || [],
+              transcript_text: segments.map((s) => `${s.speaker}: ${s.text}`).join('\n'),
+              segments,
               speakers: []
             });
             await upsertSupabaseRecording({
@@ -209,7 +205,7 @@ export default function AudioStudioPage({ backendOnline, onProcessComplete, onNa
               status: 'Processed',
               transcript: segments,
               summary: {
-                ...(sumRes.data || {}),
+                ...(procData.summary || {}),
                 storagePath: supabaseStoragePath,
                 extractedActions: completedRec.intelligence.extractedActions
               }
@@ -217,7 +213,7 @@ export default function AudioStudioPage({ backendOnline, onProcessComplete, onNa
           }
         }
 
-        onProcessComplete(completedRec, taskRes.data || []);
+        onProcessComplete(completedRec, procData.actions || []);
         setProcessingState('done');
         return;
       } catch (err) {
