@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:18,000
+Welcome to the demonstration of VOX AI, an AI-powered Voice-to-Action Productivity Assistant developed for Case Study 8.
+
+2
+00:00:18,000 --> 00:00:36,000
+VOX AI converts unstructured meeting recordings and voice notes into timestamped transcripts, executive summaries, and persistent tasks.
+
+3
+00:00:36,000 --> 00:00:54,000
+Built with React, Vite, Tailwind CSS, Express, Supabase, and Groq AI using Whisper Large V3 Turbo and gpt-oss-120b.
+
+4
+00:00:54,000 --> 00:01:12,000
+In Audio Studio, users upload MP3 or WAV files, preview waveforms, and process audio through our stateless Groq pipeline.
+
+5
+00:01:12,000 --> 00:01:30,000
+Transcription displays timestamped segments with speaker labels, search, copy, and TXT export.
+
+6
+00:01:30,000 --> 00:01:48,000
+AI Intelligence extracts executive summaries, key discussion points, decisions, and action items without inventing missing details.
+
+7
+00:01:48,000 --> 00:02:06,000
+Task Manager persists tasks in Supabase with priority filters, completion toggles, and CSV export.
+
+8
+00:02:06,000 --> 00:02:24,000
+History provides secure signed-URL playback, while the floating VOX Voice Agent executes natural-language commands.
+
+9
+00:02:24,000 --> 00:02:45,000
+Finally, Prompt Lab compares Zero-Shot, Few-Shot, and Structured Verification strategies across five test fixtures. Thank you for watching.
