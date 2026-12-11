@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Copy, Download, Search, Check, User } from 'lucide-react';
+import { Copy, Download, Search, Check, User, RefreshCw } from 'lucide-react';
 import GlassCard from '../components/GlassCard';
 import StatusBadge from '../components/StatusBadge';
 import { downloadTranscriptTxt } from '../utils/formatters';
 
-export default function TranscriptionPage({ recording }) {
+export default function TranscriptionPage({ recording, onReprocess }) {
   const [query, setQuery] = useState('');
   const [copied, setCopied] = useState(false);
+  const [reprocessing, setReprocessing] = useState(false);
 
   if (!recording) {
     return (
@@ -48,7 +49,21 @@ export default function TranscriptionPage({ recording }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            disabled={reprocessing}
+            onClick={async () => {
+              if (!onReprocess) return;
+              setReprocessing(true);
+              await onReprocess(recording);
+              setReprocessing(false);
+            }}
+            className="px-3.5 py-2 rounded-xl text-xs font-medium bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-200 border border-emerald-300/20 flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${reprocessing ? 'animate-spin' : ''}`} />
+            {reprocessing ? 'Reprocessing...' : 'Reprocess Audio'}
+          </button>
           <button
             type="button"
             onClick={handleCopy}
