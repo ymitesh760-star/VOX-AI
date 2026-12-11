@@ -109,6 +109,11 @@ export default function AudioStudioPage({ backendOnline, onProcessComplete, onNa
   const handleProcessDemo = async () => {
     if (!selectedFile) return;
     setError('');
+    if (!backendOnline) {
+      setError('AI backend is offline. Configure VITE_API_BASE_URL with your deployed backend URL and try again. The audio will not be saved as an unprocessed recording.');
+      setProcessingState('idle');
+      return;
+    }
     setProcessingState('uploading');
     setUploadProgress(0);
 
@@ -371,7 +376,7 @@ export default function AudioStudioPage({ backendOnline, onProcessComplete, onNa
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-slate-300 font-medium">
                       {processingState === 'uploading' && 'Uploading audio...'}
-                      {processingState === 'processing' && 'Running Demo AI pipeline...'}
+                      {processingState === 'processing' && 'Running AI transcription and analysis...'}
                       {processingState === 'done' && 'Processing complete (Demo Mode)'}
                     </span>
                     <span className="text-blue-400">{uploadProgress}%</span>
